@@ -198,12 +198,15 @@ services:
     depends_on: *langfuse-deps
 
   langfuse-postgres:
-    # Pinned by digest, not :latest — this one has a volume, and $PGDATA/PG_VERSION says 18.
-    # A pull that crossed into PG 19 would leave the postmaster refusing to start against
+    # Pinned by digest, not :latest — this one has a volume, and $PGDATA/PG_VERSION says 19.
+    # A pull that crossed into PG 20 would leave the postmaster refusing to start against
     # incompatible data files, with no automatic pg_upgrade. Chainguard's free tier publishes
-    # no major-version tags (`:18` 404s), so a digest is the only way to hold the major.
-    # To move majors deliberately: pg_dumpall, bump the digest, trash the volume, restore.
-    image: cgr.dev/chainguard/postgres@sha256:2925585236f328b696d7bb0e12d70e82c0b7a0143fb6af0b268ba71bf42ccd79 # 18.6
+    # no major-version tags (`:19` 404s), so a digest is the only way to hold the major.
+    # Dependabot bumps this digest blind and has already crossed a major once, so check
+    # `docker run --rm --entrypoint postgres <digest> --version` against PG_VERSION before
+    # recreating. To move majors deliberately: pg_dumpall, bump the digest, move the volume
+    # aside, restore, then delete the old volume once the restore verifies.
+    image: cgr.dev/chainguard/postgres@sha256:2925585236f328b696d7bb0e12d70e82c0b7a0143fb6af0b268ba71bf42ccd79 # 19.0
     container_name: langfuse-postgres
     restart: unless-stopped
     # Only metadata (users, projects, keys); the trace volume lives in ClickHouse.

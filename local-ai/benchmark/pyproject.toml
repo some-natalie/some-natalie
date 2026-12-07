@@ -6,6 +6,6 @@ readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
     "black==26.10.1",
-    "ollama==0.6.3",
+    "ollama==0.6.4",
     "pydantic==2.14.4",
 ]

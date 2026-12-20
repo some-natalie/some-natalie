@@ -50,7 +50,7 @@ x-langfuse-env: &langfuse-env
 
 services:
   clickhouse:
-    image: clickhouse/clickhouse-server:26.11.15.10
+    image: clickhouse/clickhouse-server:26.11.22.26
     container_name: clickhouse
     restart: unless-stopped
     mem_limit: 4g
@@ -79,7 +79,7 @@ services:
       start_period: 30s
 
   acp-ui:
-    image: cgr.dev/chainguard/nginx@sha256:0116459d97c4e1556bd987c32075802d49d4b64b90e4f4f0acf9c438fe20953f # 1.31.8
+    image: cgr.dev/chainguard/nginx@sha256:d3a7b97eb956c84b4818456e886afa019629f66b0dee9265ce5fd78c8fbec714 # 1.31.8
     container_name: acp-ui
     restart: unless-stopped
     # nginx serving eight static pages. 64m ran at 73% once the worker cached them; 128m is still
@@ -96,7 +96,7 @@ services:
   # pi (and anything else OpenAI-compatible) talks to ollama through here, so the
   # traffic gets traced. pi has no exporter of its own.
   litellm:
-    image: ghcr.io/berriai/litellm:1.113.4
+    image: ghcr.io/berriai/litellm:1.114.2
     container_name: litellm
     restart: unless-stopped
     # Measured at ~900 MiB under load, not the ~560 MiB it idles at — 1 GiB left it at 88% and one
@@ -154,7 +154,7 @@ services:
       - ~/.aws/sso:/aws-home/.aws/sso
 
   langfuse-web:
-    image: langfuse/langfuse:4.95.0
+    image: langfuse/langfuse:4.99.0
     container_name: langfuse-web
     restart: unless-stopped
     # Next.js server, ~800 MiB idle. 2 GiB: the UI renders trace payloads that can be MBs each.
@@ -188,7 +188,7 @@ services:
         condition: service_healthy
 
   langfuse-worker:
-    image: langfuse/langfuse-worker:4.95.0
+    image: langfuse/langfuse-worker:4.99.0
     container_name: langfuse-worker
     restart: unless-stopped
     # ~690 MiB idle. 2 GiB — this one does the ingestion batching and S3 blob writes.
@@ -206,7 +206,7 @@ services:
     # `docker run --rm --entrypoint postgres <digest> --version` against PG_VERSION before
     # recreating. To move majors deliberately: pg_dumpall, bump the digest, move the volume
     # aside, restore, then delete the old volume once the restore verifies.
-    image: cgr.dev/chainguard/postgres@sha256:5d1bd682cf87aedf577e8ed387f8980ac36dc2de3efbb73951e4dd2818cdb134 # 19.0
+    image: cgr.dev/chainguard/postgres@sha256:dc3f169f6ad152669303c00f0af30da6bb9dc16a457d82f0545a965c314528db # 19.0
     container_name: langfuse-postgres
     restart: unless-stopped
     # Only metadata (users, projects, keys); the trace volume lives in ClickHouse.
@@ -227,7 +227,7 @@ services:
   langfuse-redis:
     # No volume, unlike postgres — a major bump costs an empty queue, so the digest is here for
     # reproducibility, not to hold a major. Bump it freely.
-    image: cgr.dev/chainguard/redis@sha256:42faf08785453cffb268e57655fa4e5aa37e5e3c7cfa3e673162411b617c85b1 # 8.10.3
+    image: cgr.dev/chainguard/redis@sha256:afda7821972937dbf56338a470068b47b5da29f683974ddaccc02f650fee7b44 # 8.10.3
     container_name: langfuse-redis
     restart: unless-stopped
     # Ingestion queue only. maxmemory below is what bounds the data; mem_limit is the backstop
@@ -248,7 +248,7 @@ services:
       start_period: 10s
 
   langfuse-minio:
-    image: cgr.dev/chainguard/minio@sha256:8f5871e8b468f4495c6c25abd7823e8b41dd8e74eb3c6befc0447a22bcb24ad5 # RELEASE.2026-10-23T20-06-51Z
+    image: cgr.dev/chainguard/minio@sha256:e4d7e793dd1057d6b5c1157100022f00b3f78ca562aded06e88a6c32f75cb9a6 # RELEASE.2026-10-23T20-06-51Z
     container_name: langfuse-minio
     restart: unless-stopped
     # Object store for event blobs — streams to disk rather than buffering in memory.
